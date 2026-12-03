@@ -3,9 +3,9 @@
 
 from PySide6.QtGui import QTextCharFormat
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
     QTextEdit,
+    QVBoxLayout,
+    QWidget,
 )
 
 
@@ -57,11 +57,13 @@ class CursorFormatter:
                     f_start = fragment.position()
                     f_end = f_start + fragment.length()
 
-                    # Check whether the fragment overlaps with the selected text.
-                    if f_start < end and f_end > start:
-                        # A single mismatching fragment means the selection doesn't match the target.
-                        if self._get(fragment.charFormat()) != self._target:
-                            return False
+                    # Check whether an overlapping fragment has a mismatching format.
+                    if (
+                        f_start < end
+                        and f_end > start
+                        and self._get(fragment.charFormat()) != self._target
+                    ):
+                        return False
                 it += 1
             block = block.next()
 

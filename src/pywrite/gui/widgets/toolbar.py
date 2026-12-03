@@ -1,16 +1,14 @@
 """Define and configure the application's toolbar."""
 
-
 from PySide6.QtGui import (
     QAction,
+    QColor,
     QFont,
     QIcon,
     QTextCharFormat,
-    QColor,
 )
-from PySide6.QtWidgets import QToolBar, QInputDialog
+from PySide6.QtWidgets import QInputDialog, QToolBar
 
-from pywrite.resources import resources_rc
 from pywrite.gui.widgets.editor import CursorFormatter
 
 
