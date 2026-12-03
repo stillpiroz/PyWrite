@@ -6,8 +6,9 @@ from PySide6.QtGui import (
     QFont,
     QIcon,
     QTextCharFormat,
+    QColor,
 )
-from PySide6.QtWidgets import QToolBar
+from PySide6.QtWidgets import QToolBar, QInputDialog
 
 from pywrite.resources import resources_rc
 from pywrite.gui.widgets.editor import CursorFormatter
@@ -22,11 +23,17 @@ class MainToolBar(QToolBar):
         self.bold_action = BoldAction(text_edit, self)
         self.italic_action = ItalicAction(text_edit, self)
         self.underline_action = UnderlineAction(text_edit, self)
+        self.strikethrough = Strikethrough(text_edit, self)
+        self.code = Code(text_edit, self)
+        self.link = Link(text_edit, self)
 
         self.addActions([
             self.bold_action,
             self.italic_action,
             self.underline_action,
+            self.strikethrough,
+            self.code,
+            self.link,
         ])
 
 
@@ -90,3 +97,75 @@ class UnderlineAction(ToolbarAction):
         )
 
         self.triggered.connect(self._formatter.toggle)
+
+
+class Strikethrough(ToolbarAction):
+    """Action for applying strikethrough formatting."""
+
+    def __init__(self, text_edit, parent=None):
+        super().__init__(text_edit, ":/icons/strikethrough.svg", parent)
+
+        self._formatter = CursorFormatter(
+            text_edit,
+            format_method=QTextCharFormat.fontStrikeOut,
+            format_setter=QTextCharFormat.setFontStrikeOut,
+            target_format=True,
+            default_format=False,
+        )
+
+        self.triggered.connect(self._formatter.toggle)
+
+
+class Code(ToolbarAction):
+    """Action for applying code formatting."""
+
+    def __init__(self, text_edit, parent=None):
+        super().__init__(text_edit, ":/icons/code.svg", parent)
+
+        self._formatter = CursorFormatter(
+            text_edit,
+            format_method=QTextCharFormat.fontFamilies,
+            format_setter=QTextCharFormat.setFontFamilies,
+            target_format=["monospace"],
+            default_format=[],
+        )
+
+        self.triggered.connect(self._formatter.toggle)
+
+
+class Link(ToolbarAction):
+    """Action for inserting hyperlinks."""
+
+    def __init__(self, text_edit, parent=None):
+        super().__init__(text_edit, ":/icons/link.svg", parent)
+
+        self._text_edit = text_edit
+
+        self.triggered.connect(self._open_dialog)
+
+    def _open_dialog(self):
+        url, accepted = QInputDialog.getText(
+            self._text_edit,
+            "Insert Link",
+            "URL:",
+        )
+
+        url = url.strip()
+
+        if not accepted or not url:
+            return
+
+        fmt = QTextCharFormat()
+        fmt.setAnchor(True)
+        fmt.setAnchorHref(url)
+        fmt.setForeground(QColor("#268BD2"))
+        fmt.setFontUnderline(True)
+
+        cursor = self._text_edit.textCursor()
+
+        if cursor.hasSelection():
+            cursor.mergeCharFormat(fmt)
+        else:
+            cursor.insertText(url, fmt)
+
+        self._text_edit.setTextCursor(cursor)

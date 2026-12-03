@@ -3,5 +3,8 @@
         <file alias="bold.svg">icons/bold.svg</file>
         <file alias="italic.svg">icons/italic.svg</file>
         <file alias="underline.svg">icons/underline.svg</file>
+        <file alias="strikethrough.svg">icons/strikethrough.svg</file>
+        <file alias="code.svg">icons/code.svg</file>
+        <file alias="link.svg">icons/link.svg</file>
     </qresource>
 </RCC>
