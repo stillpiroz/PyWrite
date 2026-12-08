@@ -86,6 +86,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "pyside6" },
+    { name = "pywrite-format" },
 ]
 
 [package.dev-dependencies]
@@ -94,10 +95,22 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pyside6", specifier = ">=6.12.0" }]
+requires-dist = [
+    { name = "pyside6", specifier = ">=6.12.0" },
+    { name = "pywrite-format", specifier = ">=0.1.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [{ name = "ruff", specifier = ">=0.17.6" }]
+
+[[package]]
+name = "pywrite-format"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/6f/58/d66f6ce175fdba2482156a8346c2a7f29c7e85a784744989455be76f443f/pywrite_format-0.1.0.tar.gz", hash = "sha256:e820259ba94f4d34d84becab774cd906e020b450e40fc0c829c378210c479632", size = 8082, upload-time = "2026-12-08T12:22:42.275Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/48/03/b20297d48b766ce9c5df561817e24287a7a221e5288ded4dbd14d7e06dcc/pywrite_format-0.1.0-py3-none-any.whl", hash = "sha256:ff3167e02edd7cd2448210da28355a8ea1ed4584b6948c2f72ebd30eb7c273f2", size = 13539, upload-time = "2026-12-08T12:22:40.8Z" },
+]
 
 [[package]]
 name = "ruff"
