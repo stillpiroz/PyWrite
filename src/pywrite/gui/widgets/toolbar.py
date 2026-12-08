@@ -1,13 +1,15 @@
 """Define and configure the application's toolbar."""
 
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import (
     QAction,
     QColor,
+    QDesktopServices,
     QFont,
     QIcon,
     QTextCharFormat,
 )
-from PySide6.QtWidgets import QInputDialog, QToolBar
+from PySide6.QtWidgets import QApplication, QInputDialog, QMenu, QToolBar
 
 from pywrite.gui.widgets.editor import CursorFormatter
 
@@ -141,6 +143,12 @@ class Link(ToolbarAction):
 
         self.triggered.connect(self._open_dialog)
 
+        self._text_edit.setContextMenuPolicy(Qt.CustomContextMenu)
+
+        self._text_edit.customContextMenuRequested.connect(
+            self._show_link_menu
+        )
+
     def _open_dialog(self):
         url, accepted = QInputDialog.getText(
             self._text_edit,
@@ -166,4 +174,22 @@ class Link(ToolbarAction):
         else:
             cursor.insertText(url, fmt)
 
-        self._text_edit.setTextCursor(cursor)
+        self._text_edit.setTextCursor(cursor)  
+
+    def _show_link_menu(self, pos):
+        cursor = self._text_edit.cursorForPosition(pos)
+        fmt = cursor.charFormat()
+
+        if not fmt.isAnchor():
+            return
+
+        url = fmt.anchorHref()
+        text = cursor.selectedText()
+
+        menu = QMenu(self._text_edit)
+
+        menu.addAction("Copy Link", lambda: QApplication.clipboard().setText(url))
+        menu.addAction("Copy Text", lambda: QApplication.clipboard().setText(text))
+        menu.addAction("Open Link", lambda: QDesktopServices.openUrl(QUrl(url)))
+
+        menu.exec(self._text_edit.mapToGlobal(pos))
